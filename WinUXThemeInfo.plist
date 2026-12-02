@@ -18,6 +18,9 @@
 	GSScrollerButtonsOffset = 0;
 	GSScrollViewNoInnerBorder = YES;
   };
+  GSThemeImages = {
+	GSComboArrow = common_ArrowDown;
+  };
   GSThemeVersion = 0.1;
 }
 
