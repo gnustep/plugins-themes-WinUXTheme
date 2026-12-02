@@ -71,6 +71,21 @@ static inline RECT GSViewRectToWin(NSWindow *win, NSRect r)
   [[[NSApp mainMenu] window] orderOut: self];
 }
 
+- (NSColor *) colorNamed: (NSString *)name
+                  state: (GSThemeControlState)state
+{
+  if (state == GSThemeNormalState)
+    {
+      if ([name isEqualToString: @"highlightedTableRowBackgroundColor"])
+        return Win32ToGSColor(COLOR_HIGHLIGHT);
+
+      if ([name isEqualToString: @"highlightedTableRowTextColor"])
+        return Win32ToGSColor(COLOR_HIGHLIGHTTEXT);
+    }
+
+  return [super colorNamed: name state: state];
+}
+
 - (NSColorList*) colors
 {
   static NSColorList *colors = nil;
