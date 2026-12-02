@@ -47,12 +47,51 @@ static int _ButtonStateForThemeControlState(GSThemeControlState state)
     }
 }
 
+/* Cocoa rounded push buttons are laid out with an alignment inset around
+ * the visible bezel: a regular push button archived in a XIB as 82x32
+ * shows a bezel of roughly 62x18. -buttonMarginsForCell:style:state:
+ * below already reserves that inset for the title, so draw the native
+ * bezel inside the same rectangle instead of stretching it over the full
+ * cell frame. Pop-up buttons keep using their full frame.
+ */
+static NSRect _BezelFrameForButtonFrame(WinUXTheme *theme, NSRect frame,
+                                        NSCell *cell, NSView *view, int style)
+{
+  GSThemeMargins margins;
+  NSRect bezelFrame;
+
+  if ((style != NSRoundedBezelStyle && style != NSTexturedRoundedBezelStyle)
+      || ![cell isKindOfClass: [NSButtonCell class]]
+      || [cell isKindOfClass: [NSPopUpButtonCell class]])
+    {
+      return frame;
+    }
+
+  /* Use the normal state so the bezel does not move while it is pressed. */
+  margins = [theme buttonMarginsForCell: cell
+                                  style: style
+                                  state: GSThemeNormalState];
+  bezelFrame = frame;
+  bezelFrame.origin.x += margins.left;
+  bezelFrame.size.width -= margins.left + margins.right;
+  bezelFrame.origin.y += [view isFlipped] ? margins.top : margins.bottom;
+  bezelFrame.size.height -= margins.top + margins.bottom;
+
+  if (NSWidth(bezelFrame) <= 0 || NSHeight(bezelFrame) <= 0)
+    {
+      return frame;
+    }
+  return bezelFrame;
+}
+
 - (void) drawButton: (NSRect) frame 
                  in: (NSCell*) cell 
                view: (NSView*) view 
               style: (int) style 
               state: (GSThemeControlState) state 
 {
+  frame = _BezelFrameForButtonFrame(self, frame, cell, view, style);
+
   if(!IsThemeActive())
     {
       [super drawButton: frame
