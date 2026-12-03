@@ -53,6 +53,20 @@ static int _ButtonStateForThemeControlState(GSThemeControlState state)
               style: (int) style 
               state: (GSThemeControlState) state 
 {
+  /* Cocoa draws circular and help buttons as round bezels. Windows has no
+   * native round push button, and BP_PUSHBUTTON would draw a rectangle
+   * around the button's icon or character, so let GSTheme draw them.
+   */
+  if (style == NSCircularBezelStyle || style == NSHelpButtonBezelStyle)
+    {
+      [super drawButton: frame
+		     in: cell
+		   view: view
+		  style: style
+		  state: state];
+      return;
+    }
+
   if(!IsThemeActive())
     {
       [super drawButton: frame
